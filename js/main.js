@@ -13,7 +13,7 @@ import * as I from './isanta.js';
 import {TASOT} from './botti.js';
 import {net, host, join, leave, broadcast, toHost, toPlayer, toHostFast, toPlayerFast, silence, cleanCode, katkaise, PELAAJIA} from './verkko.js';
 import {herata, nuku, aani, A, musiikki} from './aanet.js';
-const SIVU = 'https://kajoster.github.io/urheilupelit/', $ = id => document.getElementById(id), nyt = () => performance.now(), R = Math.random, pyor = v => Math.round(v * 100) / 100;
+const SIVU = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://kajoster.github.io/urheilupelit/', $ = id => document.getElementById(id), nyt = () => performance.now(), R = Math.random, pyor = v => Math.round(v * 100) / 100;
 const el = (t, o = {}, ...l) => { const e = Object.assign(document.createElement(t), o); e.append(...l.filter(q => q !== null && q !== undefined && q !== false)); return e; };
 const kosketus = matchMedia('(pointer: coarse)').matches;
 
