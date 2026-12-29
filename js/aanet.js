@@ -15,6 +15,7 @@ export const A = {
   verkko() { h(.12, 900, .4); }, koppi() { h(.06, 800, .7); s(260, 180, .05, 'triangle', .2); }, maali() { yleiso(.75, 3); [523, 659, 784, 1046].forEach((f, i) => s(f, f, .2, 'square', .1, i * .1)); }, piste() { yleiso(.35, 1.4); s(660, 660, .09, 'square', .1); s(880, 880, .16, 'square', .1, .09); }, voima() { [330, 440, 587, 880].forEach((f, i) => s(f, f * 1.2, .12, 'sawtooth', .1, i * .045)); },
   kolikko() { s(988, 988, .07, 'square', .09); s(1319, 1319, .2, 'square', .09, .07); }, osto() { [523, 659, 784, 1046].forEach((f, i) => s(f, f, .13, 'square', .1, i * .07)); }, ei() { s(160, 120, .2, 'square', .13); }, nappi() { s(620, 700, .04, 'square', .06); }, hyppy() { s(240, 520, .13, 'triangle', .2); }, lasku() { s(440, 440, .12, 'square', .1); }, liittyi() { s(520, 530, .1, 'triangle', .2); s(780, 790, .2, 'triangle', .2, .1); }, voitto() { [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => s(f, f, .2, 'square', .12, i * .13)); yleiso(.6, 3); }, havio() { [392, 370, 349, 330].forEach((f, i) => s(f, f * .98, .28, 'triangle', .2, i * .25)); }
 };
+A.iskulyonti = () => { s(230, 70, .12, 'triangle', .45); h(.07, 1500, .6); }; A.hiha = () => { s(260, 170, .07, 'triangle', .28); h(.04, 900, .25); };
 A.jatkoaika = A.vaihto = A.pilli; A.palo = A.piste; A.juoksu = A.maali; A.era = A.kello;
 const S = {basso: [40, 0, 40, 47, 0, 40, 45, 47, 43, 0, 43, 50, 0, 43, 45, 47], mel: [76, 0, 79, 0, 81, 79, 0, 76, 0, 74, 76, 0, 71, 0, 74, 0]}, hz = n => 440 * 2 ** ((n - 69) / 12);
 export const musiikki = v => { savel = v; };

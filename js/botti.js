@@ -2,6 +2,7 @@
 import {LAJIT, JOUKKUELAJIT, URHEILIJAT, LAJIVOIMAT, vakio} from './data.js';
 import {vali} from './lajit/yhteinen.js';
 import {KT, syottaja as tsyottaja, leveys} from './lajit/tennis.js';
+import {laukoja, vahti} from './lajit/pilkut.js';
 import {lyoja, syottaja as bsyottaja, AJAT} from './lajit/baseball.js';
 export const TASOT = [null, 'Helppo', 'Normaali', 'Vaikea'], NIMET = ['Botti Pultti', 'Botti Piippi', 'Botti Ruuvi', 'Botti Reino', 'Botti Raksu', 'Botti Lanttu'];
 const R = Math.random, sek = l => l.map((v, i) => [R(), v]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
@@ -14,7 +15,7 @@ export const muisti = () => ({ylos: [], n: 0, x: 0, z: 0});
 export function aja(M, S, i, q, m) { // q = botin napit, m = botin muisti
   const T = M.pl[i].b, L = M.laji, p = S.pl[i], b = S.b; m.n++; m.ylos = m.ylos.filter(([n, k]) => n > m.n || (q.h &= ~(1 << k), false));
   const paina = (k, kesto = 4) => { if (q.h >> k & 1) return; q.h |= 1 << k; q.n[k]++; m.ylos.push([m.n + kesto, k]); };
-  if (S.ph !== 'peli') { q.x = q.z = 0; m.syotto = 0; return; } if (p.cd >= 1 && R() < [0, .001, .003, .006][T] && (p.vk !== 'parannus' || S.u[p.o].hp < 65)) paina(3);
+  if (S.ph !== 'peli') { q.x = q.z = 0; if (L === 'pilkut') q.h = 0; m.syotto = 0; return; } if (p.cd >= 1 && R() < [0, .001, .003, .006][T] && (p.vk !== 'parannus' || S.u[p.o].hp < 65)) paina(3);
   if (JOUKKUELAJIT.includes(L)) return; let x = 0, z = 0;
   if (L === 'ottelu') {
     if (m.n % 6) return; const u = S.u[p.o]; let v = null, d = 1e9; for (const w of S.u) if (w.j !== u.j && w.a !== 9) { const e = vali(u, w); if (e < d) { d = e; v = w; } } if (!v || u.a === 9) { q.x = q.z = 0; return; }
@@ -30,6 +31,12 @@ export function aja(M, S, i, q, m) { // q = botin napit, m = botin muisti
       if (lahella && !m.huti) { q.x = 0; q.z = m.z; if (!u.a) paina(m.k); return; }
       if (oma) { x = px + s * .3 - u.x; z = pz + m.ex - u.z; } const l = Math.hypot(x, z), v = [0, .72, .9, 1][T]; if (l > .25) { x = x / Math.max(1, l) * v; z = z / Math.max(1, l) * v; } else x = z = 0;
     } else { const pari = S.u.findIndex(w => w.j === u.j) !== p.o, kaksin = S.u.length > 2, a = s * (kaksin && pari ? 5 : KT.L - .5) - u.x, c = (kaksin ? (pari ? 1.8 : -1.8) : 0) - u.z, l = Math.hypot(a, c); if (l > .5) { x = a / Math.max(1, l) * .7; z = c / Math.max(1, l) * .7; } else { x = 0; z = .001; } }
+  } else if (L === 'pilkut') {
+    const v = S.vu + S.vai; if (p.o === laukoja(S) && S.vai === 'tahtaa') {
+      if (m.vuoro !== v) { m.vuoro = v; m.z = (R() < .5 ? -1 : 1) * [0, .9 + R() * .9, 1.4 + R() * 1, 1.8 + R() * .9][T]; m.x = .4 + R() * [0, 1, 1.4, 1.7][T]; m.c = [0, .3, .5, .6][T] + R() * .3; m.odota = m.n + 50 + R() * 60; }
+      const a = m.x - S.tx, c = m.z - S.tz; q.x = Math.abs(a) > .08 ? Math.sign(a) * .7 : 0; q.z = Math.abs(c) > .08 ? Math.sign(c) * .7 : 0; if (m.n > m.odota && !q.x && !q.z && p.la < m.c) q.h |= 1; else if (p.la >= m.c) q.h &= ~1; return;
+    }
+    q.h &= ~1; q.x = q.z = 0; if (p.o === vahti(S) && S.vai === 'lento') { if (m.vuoro !== v) { m.vuoro = v; m.odota = m.n + [0, 12, 6, 2][T] + R() * 6; const oikea = Math.sign(b.tz) || 1; m.z = Math.abs(b.tz) < .7 && R() < .6 ? 0 : R() < [0, .34, .45, .56][T] ? oikea : -oikea; } q.z = m.z; if (m.n > m.odota && S.u[p.o].a !== 7) paina(0); } return;
   } else { // baseball
     if (S.vai !== 'pallo') m.f = 0;
     if (S.vai === 'syotto') { if (bsyottaja(S) === i) { if (!m.syotto) { m.syotto = m.n + 55 + R() * 50; m.z = R() * 3 | 0; m.x = R() < [0, .75, .65, .6][T] ? R() - .5 : (R() < .5 ? -1 : 1) * (.62 + R() * .3); } q.x = m.x; q.z = 0; if (m.n > m.syotto) paina(m.z); return; } }

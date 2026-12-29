@@ -3,8 +3,10 @@ import * as joukkue from './joukkue.js';
 import * as ottelu from './ottelu.js';
 import * as tennis from './tennis.js';
 import * as baseball from './baseball.js';
+import * as lentis from './lentis.js';
+import * as pilkut from './pilkut.js';
 import {kokoonpano} from './yhteinen.js';
-export const PELIT = {futis: joukkue, koris: joukkue, latka: joukkue, ottelu, tennis, baseball};
+export const PELIT = {futis: joukkue, koris: joukkue, latka: joukkue, kasis: joukkue, ottelu, tennis, baseball, lentis, pilkut};
 export const valmistele = M => { M.u = kokoonpano(M); return M; };
 // Yksiköt kulkevat pelkkinä lukuina, jotta tila mahtuu yhteen pakettiin.
 const pyor = v => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v;

@@ -2,7 +2,7 @@
 // joten peli ei tarvitse omaa palvelinta. PeerJS:n ilmainen palvelu vain esittelee laitteet toisilleen.
 // Yhteydessä on kaksi kaistaa: varma tapahtumille ja nopea sijainneille. Nopea ei jää odottamaan kadonnutta pakettia.
 // Kun viestit muuttuvat, kasvata VERSIO-numeroa.
-export const PELAAJIA = 10, VERSIO = 2;
+export const PELAAJIA = 10, VERSIO = 3;
 const PREFIX = 'urheilupelit-halli-', LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789';
 export const net = {mode: 'solo', code: '', id: 0, on: {}, count: 1, ping: 0, route: ''};
 const OLD = 'Teillä on pelistä eri versiot. Sulkekaa peli kaikilla ja avatkaa uudestaan.';
