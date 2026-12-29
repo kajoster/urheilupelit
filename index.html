@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<title>Urheilupelit</title>
+<meta name="description" content="Pikselinen 3D-urheilupeli kavereille netissä: futis, koripallo, jääkiekko, vapaaottelu, tennis ja baseball. 1 vastaan 1 tai 2 vastaan 2, samassa hallissa 10 pelaajaa.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f7a3d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Urheilupelit"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head><body data-tila="alku">
+<canvas id="kuva" aria-label="Urheilupelien 3D-maailma"></canvas>
+<div id="laput" aria-hidden="true"></div>
+
+<main id="alku">
+  <h1>Urheilu<br>pelit</h1>
+  <label id="nimiL">Nimi<input id="nimi" maxlength="12" autocomplete="off" spellcheck="false"></label>
+  <div id="hahmoRivi"><button data-h="v">Paita</button><button data-h="t">Tukka</button><button data-h="i">Iho</button></div>
+  <button id="jatka" class="iso" hidden></button>
+  <button id="tee" class="iso kelt">Avaa halli</button>
+  <form id="liity"><input id="koodi" maxlength="5" placeholder="KOODI" aria-label="Hallin koodi" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="puna">Liity</button></form>
+  <p class="virhe" id="virhe" role="alert"></p>
+  <div class="rivi"><button id="alkuKauppa">Kauppa</button><a class="nappi" href="https://kajoster.github.io/pierupeli/pelihalli/">Pelihalliin</a></div>
+</main>
+
+<div id="hud">
+  <div id="vasen"><button id="valikko">Valikko</button><button id="huone"></button></div>
+  <div id="oikea"><button id="kauppa"><span id="rahat"></span>Kauppa</button></div>
+  <section id="taulu" hidden aria-live="off"><div class="j puna"><b></b><i></i></div><div id="kello"></div><div class="j sini"><i></i><b></b></div><div id="lisa"></div></section>
+  <section id="piste" hidden></section>
+  <p id="vihje"></p>
+</div>
+<div id="ohjain"><div id="tatti" aria-hidden="true"><i></i></div><button data-n="3" class="voima"><span></span></button><button data-n="2"></button><button data-n="1"></button><button data-n="0"></button></div>
+<div id="lataus1" hidden><i></i><b></b></div>
+<p id="ilmoitus" role="status"></p>
+
+<div id="verho" hidden><section id="paneeli" role="dialog" aria-modal="true" aria-labelledby="pOtsikko"><header><h2 id="pOtsikko"></h2><span id="pRahat"></span><button id="pSulje">Sulje</button></header><div id="pSisus"></div></section></div>
+<div id="lataus"><b>Vedetään viivoja kenttään…</b></div>
+<noscript>Urheilupelit tarvitsee JavaScriptin.</noscript>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/qrcode.js"></script>
+<script type="module" src="js/main.js"></script>
+</body></html>
