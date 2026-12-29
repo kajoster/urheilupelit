@@ -16,13 +16,13 @@ input{font:700 29px/1 Jersey,monospace;width:100%;min-height:50px;padding:0 10px
 
 #alku{position:fixed;left:max(4vw,var(--l));top:0;bottom:0;width:min(380px,44vw);display:grid;gap:10px;align-content:safe center;padding:14px 4px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 body:not([data-tila=alku]) #alku,body[data-tila=alku] :is(#hud,#ohjain){display:none}
-h1{margin:0 0 6px;font:700 clamp(64px,10.5vw,124px)/.72 Jersey,monospace;color:#fff;text-shadow:4px 0 0 var(--musta),-4px 0 0 var(--musta),0 4px 0 var(--musta),0 -4px 0 var(--musta),4px 8px 0 var(--musta),-4px 8px 0 var(--musta)}
+h1{margin:0 0 .16em;font:700 clamp(64px,10.5vw,124px)/.72 Jersey,monospace;color:#fff;text-shadow:4px 0 0 var(--musta),-4px 0 0 var(--musta),0 4px 0 var(--musta),0 -4px 0 var(--musta),4px 8px 0 var(--musta),-4px 8px 0 var(--musta)}
 #nimiL{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;background:var(--musta);color:#fff;padding-left:12px;font-weight:700}
 #hahmoRivi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#hahmoRivi button{min-height:44px;font-size:22px}
 #liity{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0}#liity>*{min-height:58px}
 .virhe{margin:0;background:var(--musta);color:var(--kelt);padding:8px 12px}.virhe:empty{display:none}
-@media(orientation:portrait) and (max-width:760px){#alku{left:14px;right:14px;width:auto;align-content:end;padding-bottom:calc(var(--b) + 6px)}h1{position:fixed;top:calc(var(--t) + 8px);left:16px;font-size:clamp(70px,25vw,120px)}}
-@media(max-height:560px){#alku{gap:6px;width:min(360px,46vw)}h1{font-size:48px;margin:0 0 4px}h1 br{display:none}.iso{min-height:46px;font-size:26px}#liity>*,input,#hahmoRivi button,#alku .rivi>*{min-height:42px}}
+@media(max-aspect-ratio:4/5){#alku{left:0;right:0;margin:auto;width:min(600px,calc(100vw - 28px));align-content:end;padding-bottom:calc(var(--b) + 6px)}h1{position:fixed;top:calc(var(--t) + 8px);left:max(16px,calc(50vw - 300px));font-size:clamp(70px,25vw,170px)}}
+@media(max-height:560px){#alku{gap:6px;width:min(360px,46vw)}h1{font-size:48px;margin:0 0 .24em}h1 br{display:none}.iso{min-height:46px;font-size:26px}#liity>*,input,#hahmoRivi button,#alku .rivi>*{min-height:42px}}
 
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2}#hud button{pointer-events:auto}
 #vasen,#oikea{position:absolute;top:var(--t);display:flex;gap:8px}#vasen{left:var(--l)}#oikea{right:var(--r)}#huone{background:var(--musta);color:#fff;font-size:20px}#huone:empty{display:none}
