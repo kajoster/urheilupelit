@@ -1,8 +1,8 @@
 # Urheilupelit
 
-Pikselinen 3D-urheilupeli kavereille netissä. Osa [Pierupoikien Pelihallia](https://kajoster.github.io/pierupeli/pelihalli/).
+Pikselinen 3D-urheilupeli kavereille netissä. Osa [Pierupoikien Pelihallia](https://pierupojat.fi/).
 
-Pelaa: https://kajoster.github.io/urheilupelit/
+Pelaa: https://pierupojat.fi/urheilupelit/
 
 - **Lajit:** futis (maalivahti ja 3 kenttäpelaajaa), koripallo (3), jääkiekko (maalivahti ja 5), käsipallo (maalivahti ja 6), lentopallo (4), vapaaottelu, tennis, baseball ja pilkkukisa, jossa toinen laukoo ja toinen on maalissa.
 - **Moninpeli:** 1 vastaan 1 tai 2 vastaan 2. Yksi avaa hallin, ja muut tulevat koodilla, linkillä tai QR-koodilla. Halliin mahtuu 10 pelaajaa, ja siellä voi olla monta ottelua yhtä aikaa.
