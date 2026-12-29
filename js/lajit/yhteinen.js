@@ -7,9 +7,9 @@ export const kulma = d => Math.atan2(Math.sin(d), Math.cos(d));
 export const arvo = S => { S.rs = S.rs + 0x6d2b79f5 | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const heitto = (S, a) => (arvo(S) * 2 - 1) * a; // satunnainen luku väliltä -a…a
 export function tapahtuu(S, t, x = 0, y = 0, z = 0, q = 0) { S.en++; S.ev.push([S.en, t, x, y, z, q]); if (S.ev.length > 12) S.ev.shift(); }
-export const tyhja = () => ({x: 0, z: 0, h: 0, n: [0, 0, 0, 0]});
+export const tyhja = () => ({x: 0, z: 0, h: 0, n: [0, 0, 0, 0, 0]});
 // ph: alku (lähtölaskenta), peli, maali (tauko), loppu
-export const pohja = (M, u) => ({t: 0, ph: 'alku', pt: 3, kl: LAJIT[M.laji].aika, ja: 0, vo: -1, pis: [0, 0], pl: M.pl.map(p => ({j: p.j, o: 0, vn: [0, 0, 0, 0], la: 0, cd: .35, va: 0, vk: p.vo, vt: 0})), u, b: null, ev: [], en: 0, rs: M.siemen | 0});
+export const pohja = (M, u) => ({t: 0, ph: 'alku', pt: 3, kl: LAJIT[M.laji].aika, ja: 0, vo: -1, pis: [0, 0], pl: M.pl.map(p => ({j: p.j, o: 0, vn: [0, 0, 0, 0, 0], la: 0, lk: 0, cd: .35, va: 0, vk: p.vo, vt: 0})), u, b: null, ev: [], en: 0, rs: M.siemen | 0});
 export const yksikko = (j, x, z, r = 0) => ({j, x, y: 0, z, vx: 0, vy: 0, vz: 0, r, a: 0, at: 0, st: 0});
 export const painettu = (p, i, k) => { if (i.n[k] === p.vn[k]) return false; p.vn[k] = i.n[k]; return true; };
 export const pohjassa = (i, k) => !!(i.h >> k & 1);

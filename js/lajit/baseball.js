@@ -16,7 +16,7 @@ function vapaaTaival(S) { S.sl = [0, 0]; const h = lyoja(S); S.ml[S.la]++; let k
 function kotiin(S) { for (const r of S.ju) if (r.b >= 4) { S.pis[S.la]++; tapahtuu(S, 'juoksu', 0, 1, 0, S.la); } S.ju = S.ju.filter(r => r.b < 4); }
 export const juoksijanPaikka = r => { const a = PESAT[r.b % 4], b = PESAT[(r.b + 1) % 4], p = r.m ? r.p : 0; return [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p]; };
 function osuma(M, S, w, e) { // pallo lähtee mailasta
-  const U = nop(M, S, lyoja(S)), q = Math.max(0, 1 - Math.abs(e) / w), t = S.sw, kul = (rajaa(e / w, -1, 1) * 46 + heitto(S, 9)) * Math.PI / 180, el = (t === 1 ? 5 + q * 9 + heitto(S, 13) : t === 2 ? 24 + heitto(S, 10) : -4) * Math.PI / 180, v = t === 1 ? 15 + q * 9 + U.l * .35 : t === 2 ? 14.5 + q * 9 + U.l * .6 : 8, b = S.b;
+  const U = nop(M, S, lyoja(S)), q = Math.max(0, 1 - Math.abs(e) / w), t = S.sw, kul = (rajaa(e / w, -1, 1) * 46 + heitto(S, 9)) * Math.PI / 180, el = (t === 1 ? 2 + q * 7 + heitto(S, 9) : t === 2 ? 24 + heitto(S, 10) : -4) * Math.PI / 180, v = t === 1 ? 15 + q * 9 + U.l * .35 : t === 2 ? 14.5 + q * 9 + U.l * .6 : 8, b = S.b;
   Object.assign(b, {x: 0, y: 1.1, z: -.3, vx: Math.sin(kul) * Math.cos(el) * v, vz: -Math.cos(kul) * Math.cos(el) * v, vy: Math.sin(el) * v, o: -1, mp: 0, hk: -1, ia: 0, na: 1}); tapahtuu(S, 'maila', 0, 1, 0, q > .7 ? 1 : 0);
   const h = lyoja(S); S.sl = [0, 0]; S.ml[S.la]++; for (const r of S.ju) { r.v = r.b; r.m = 1; r.p = 0; } S.ju.push({b: 0, p: 0, m: 1, v: 0, h}); S.vai = 'kentta'; S.st = 0; S.ot = 0; ohjaajat(S);
 }
@@ -54,7 +54,7 @@ export function askel(M, S, I) {
   kotiin(S);
   const [tx, tz] = putoaa(b), koh = S.pl.filter(p => p.j !== S.la).map(p => p.o); let toinen = -1, td = 1e9; S.u.forEach((u, i) => { const d = Math.hypot(u.x - tx, u.z - tz); if (!koh.includes(i) && i > 4 && d < td) { td = d; toinen = i; } });
   S.u.forEach((u, i) => {
-    const pi = S.pl.findIndex(p => p.j !== S.la && p.o === i), U = nop(M, S, pi >= 0 ? pi : sh), v = (5 + U.n * .14) * vauhti(S, u.j) * (b.o === i ? .85 : 1); let x = 0, z = 0;
+    const pi = S.pl.findIndex(p => p.j !== S.la && p.o === i), U = nop(M, S, pi >= 0 ? pi : sh), v = (5 + U.n * .14) * vauhti(S, u.j) * (b.o === i ? .85 : !b.mp && b.o < 0 && b.hk < 0 ? .7 : 1); let x = 0, z = 0;
     const kohti = (a, c, k) => { const d = Math.hypot(a - u.x, c - u.z); if (d > .3) { x = (a - u.x) / Math.max(1, d) * k; z = (c - u.z) / Math.max(1, d) * k; } };
     if (pi >= 0) { const q = I[pi], l = Math.hypot(q.x, q.z), A = painettu(S.pl[pi], q, 0), B = painettu(S.pl[pi], q, 1), C = painettu(S.pl[pi], q, 2);
       if (b.o === i) { S.ot += DT; if ((A || B) && S.ot > .12) { const k = l > .4 ? (Math.abs(q.x) > Math.abs(q.z) ? (q.x > 0 ? 1 : 3) : q.z < 0 ? 2 : 0) : parasPesa(S, u); return heitaPesalle(M, S, i, k); } if (S.ot > 1.3 && l < .2) return heitaPesalle(M, S, i, parasPesa(S, u)); } else if (C && b.o < 0) { const j = S.u.map((_, m) => m).filter(m => m !== i).sort((m, n) => Math.hypot(S.u[m].x - tx, S.u[m].z - tz) - Math.hypot(S.u[n].x - tx, S.u[n].z - tz))[0]; S.pl[pi].o = j; }
@@ -65,7 +65,7 @@ export function askel(M, S, I) {
     const R = Math.hypot(u.x, u.z); if (R > AITA - .6) { u.x *= (AITA - .6) / R; u.z *= (AITA - .6) / R; }
   }); tyonna(S.u, .8);
   if (b.o >= 0) { const u = S.u[b.o]; b.x = u.x + Math.sin(u.r) * .4; b.z = u.z + Math.cos(u.r) * .4; b.y = 1.1; b.vx = b.vz = 0; for (const r of [...S.ju]) if (r.m) { const k = (r.b + 1) % 4, [x, z] = PESAT[k], [rx, rz] = juoksijanPaikka(r); if ((Math.hypot(u.x - x, u.z - z) < 1.15 && r.p < .985) || Math.hypot(u.x - rx, u.z - rz) < .95) { S.ju.splice(S.ju.indexOf(r), 1); palo(S, 'pesapalo'); if (S.pa >= 3) return tulos(S, 'pesapalo', 1.8); } } }
-  else { lenna(S); if (S.ph !== 'peli') return; S.u.forEach((u, i) => { if (b.o >= 0 || (b.vi === i && b.ia < .4) || S.st < .15) return; const d = Math.hypot(u.x - b.x, u.z - b.z); if (d < 1.25 + (S.pl.some(p => p.o === i) ? .3 : 0) && b.y < 2.7) { b.o = i; S.ot = 0; const p = S.pl.find(q => q.j !== S.la && q.o === i); if (!p) S.pl.find(q => q.j !== S.la).o = i;
+  else { lenna(S); if (S.ph !== 'peli') return; S.u.forEach((u, i) => { if (b.o >= 0 || (b.vi === i && b.ia < .4) || S.st < .15) return; const d = Math.hypot(u.x - b.x, u.z - b.z); if (d < (!b.mp && b.hk < 0 ? .85 : 1.25) + (S.pl.some(p => p.o === i) ? .3 : 0) && b.y < 2.3) { b.o = i; S.ot = 0; const p = S.pl.find(q => q.j !== S.la && q.o === i); if (!p) S.pl.find(q => q.j !== S.la).o = i;
       tapahtuu(S, 'koppi', b.x, b.y, b.z); if (!b.mp && b.hk < 0) { const r = S.ju.reduce((a, q) => q.v === 0 && (!a || q.b < a.b) ? q : a, null); S.ju = S.ju.filter(q => q !== r); for (const q of S.ju) { q.b = Math.max(1, q.v); q.m = 0; q.p = 0; } palo(S, 'koppi'); tulos(S, 'koppi', 1.8); } } }); if (S.ph !== 'peli') return; }
   if ((b.o >= 0 && !S.ju.some(r => r.m)) || S.st > 16) { S.rau = (S.rau || 0) + DT; if (S.rau > .55 || S.st > 16) { S.rau = 0; for (const r of S.ju) { r.m = 0; r.p = 0; } tulos(S, 'poikki', .9); } } else S.rau = 0;
 }

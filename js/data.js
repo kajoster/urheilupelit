@@ -97,6 +97,6 @@ export const vakio = laji => { const r = URHEILIJAT[laji], n = LAJIT[laji].koko;
 // Netistä tullut kokoonpano kelpaa vain, jos jokainen pelaaja on oikeassa paikassa eikä kukaan ole kahdesti.
 export function kelpo(laji, l) { const v = vakio(laji); return Array.isArray(l) && l.length === v.length && new Set(l).size === l.length && l.every((id, i) => { const u = KAIKKI.get(id), o = KAIKKI.get(v[i]); return u && u.laji === laji && u.rooli === o.rooli; }) ? l : v; }
 export const kelpoVoima = (laji, v) => LAJIVOIMAT[laji].some(q => q[0] === v) ? v : LAJIVOIMAT[laji][0][0];
-export const PALKKIO = {voitto: 120, tasa: 80, tappio: 50, maali: 10};
+export const PALKKIO = {voitto: 120, tasa: 80, tappio: 50, maali: 10, botti: [1, .4, .6, .9]};
 export const VARIT = ['#ffd400', '#ff6a1f', '#e8344e', '#ff6fb5', '#9b5de5', '#2f7de1', '#19b5a5', '#4fb83d'];
 export const TUKAT = [['lyhyt', V], ['lyhyt', R], ['kihara', M], ['pitka', R], ['pitka', V], ['nuttura', M], ['siili', M], ['kihara', P], ['panta', R], ['kalju', H]];

@@ -6,6 +6,9 @@ export const MITAT = {
   koris: {L: 14, W: 8, MX: 12.6, MW: 0, MH: 3.05, n: 3, v: 5.4, k: 11, kitka: .5, kimmo: .72, g: 12, ote: 1.05, korkeus: 2.2, kuljetus: .45, koti: [[.05, 0], [.5, -.65], [.5, .65]]}
 };
 const KESTOT = {1: .3, 2: .75, 3: .9, 5: .6, 6: .5, 7: .6, 9: .45};
+// Bottien taso (1–3): v kuljetusvauhti, p karvausvauhti, r rohkeus, s riistot ja k taklaukset sekunnissa, e heiton ja z laukauksen virhe. Ihmisen joukkuekaverit ovat tasoa 2.
+const BOTTI = [null, {v: .78, p: .84, r: .6, s: .5, k: .12, e: .5, z: 1}, {v: .92, p: .95, r: 1, s: 1.1, k: .3, e: .34, z: .55}, {v: 1, p: 1.03, r: 1.6, s: 2, k: .55, e: .22, z: .3}];
+const pelkatBotit = (M, j) => M.pl.every(p => p.j !== j || p.b), taso = (M, j) => BOTTI[pelkatBotit(M, j) ? Math.max(...M.pl.filter(p => p.j === j).map(p => p.b)) : 2];
 // Liikkeet (a): 1 syöttö tai laukaus, 2 taklaus, 3 nurin, 4 lataa laukausta, 5 hyppy, 6 donkki, 7 maalivahti heittäytyy, 9 riisto
 const tee = (u, a) => { u.a = a; u.at = 0; };
 export function uusi(M) {
@@ -18,17 +21,17 @@ function asetelma(M, S, j) { // aloitus: joukkueella j on pallo
   S.u.forEach((u, i) => { const s = u.j ? -1 : 1, k = i % n, h = C.koti[k]; Object.assign(u, {x: mv && !k ? -s * (C.MX - .9) : -s * (.15 + (.5 - h[0] * .5) * .75) * C.L, z: h[1] * C.W * .7, y: 0, vx: 0, vy: 0, vz: 0, st: 0, a: 0, at: 0, r: s * Math.PI / 2}); });
   const a = j * n + (M.laji === 'futis' ? 1 : M.laji === 'latka' ? 4 : 0), s = j ? -1 : 1, q = S.u[a]; q.x = mv ? -s * .6 : -s * (C.L - 2.5); q.z = 0;
   Object.assign(S.b, {x: q.x, y: .2, z: 0, vx: 0, vy: 0, vz: 0, vi: a, lu: 0, ks: -1, ik: 9, tr: 0, su: 0, tu: 0, od: 0}); S.b.o = a;
-  S.pl.forEach(p => { p.la = 0; }); for (const t of [0, 1]) { const o = S.pl.filter(p => p.j === t); o.forEach((p, i) => { p.o = t * n + (mv ? 1 : 0) + i; }); if (t === j) { o[0].o = a; if (o[1] && o[1].o === a) o[1].o = t * n + (mv ? 1 : 0); } }
+  S.pl.forEach((p, i) => { p.la = p.lk = 0; if (M.pl[i].b) p.o = -1; }); for (const t of [0, 1]) { const o = S.pl.filter((p, i) => p.j === t && !M.pl[i].b); if (!o.length) continue; o.forEach((p, i) => { p.o = t * n + (mv ? 1 : 0) + i; }); if (t === j) { o[0].o = a; if (o[1] && o[1].o === a) o[1].o = t * n + (mv ? 1 : 0); } }
 }
 const ohjaaja = (S, i) => S.pl.findIndex(p => p.o === i);
 function anna(S, C, mv, i) { // pallo pelaajalle i, ja ohjaus siirtyy hänelle
-  const b = S.b, u = S.u[i]; b.o = i; b.vi = i; b.ks = -1; b.su = 0; b.tu = 0; b.tr = 0; b.od = 0; b.vx = b.vy = b.vz = 0;
-  if (ohjaaja(S, i) < 0) { let p = null, d = 1e9; for (const q of S.pl) if (q.j === u.j) { const e = vali(S.u[q.o], u); if (e < d) { d = e; p = q; } } if (p) { p.o = i; p.la = 0; } }
+  const b = S.b, u = S.u[i]; b.o = i; b.vi = i; b.ks = -1; b.su = 0; b.tu = 0; b.tr = 0; b.od = 0; b.vx = b.vy = b.vz = 0; u.pi = 0; for (const q of S.pl) if (q.j !== u.j || q.o === i) q.lk = 0;
+  if (ohjaaja(S, i) < 0) { let p = null, d = 1e9; for (const q of S.pl) if (q.j === u.j && q.o >= 0 && !q.lk) { const e = vali(S.u[q.o], u); if (e < d) { d = e; p = q; } } if (p) { p.o = i; p.la = 0; } }
 }
-function syota(M, S, C, i, x, z) {
+function syota(M, S, C, i, x, z, kelle = -1) {
   const u = S.u[i], n = C.n, j = u.j, on = Math.hypot(x, z) > .25, dx = on ? x : Math.sin(u.r), dz = on ? z : Math.cos(u.r); let paras = -1, bp = 1e9;
   for (let k = j * n; k < j * n + n; k++) { if (k === i || (M.laji !== 'koris' && k === j * n)) continue; const q = S.u[k], d = vali(u, q), e = Math.abs(kulma(Math.atan2(q.x - u.x, q.z - u.z) - Math.atan2(dx, dz))), p = e * 9 + Math.abs(d - 9) * .35; if (p < bp) { bp = p; paras = k; } }
-  if (paras < 0) return; const q = S.u[paras], v = (M.laji === 'latka' ? 19 : M.laji === 'koris' ? 13 : 15) + M.u[i].t * .2, d = vali(u, q), T = d / v, tx = q.x + q.vx * T * .8 - u.x, tz = q.z + q.vz * T * .8 - u.z, e = Math.hypot(tx, tz) || 1, b = S.b;
+  if (kelle >= 0) paras = kelle; if (paras < 0) return; const q = S.u[paras], v = (M.laji === 'latka' ? 19 : M.laji === 'koris' ? 13 : 15) + M.u[i].t * .2, d = vali(u, q), T = d / v, tx = q.x + q.vx * T * .8 - u.x, tz = q.z + q.vz * T * .8 - u.z, e = Math.hypot(tx, tz) || 1, b = S.b;
   irti(S, i, .3); b.vx = tx / e * v; b.vz = tz / e * v; b.vy = M.laji === 'koris' ? C.g * T / 2 : .6; b.y = M.laji === 'koris' ? 1.4 : .15; b.ks = paras; b.ik = 9; tee(u, 1); u.r = Math.atan2(tx, tz); tapahtuu(S, 'syotto', u.x, .5, u.z, i);
   const p = S.pl[ohjaaja(S, i)]; if (p) { p.la = 0; if (ohjaaja(S, paras) < 0) p.o = paras; }
 }
@@ -51,29 +54,34 @@ function maali(M, S, j, pisteet, x, z) { S.pis[j] += pisteet; S.ph = 'maali'; S.
 export function askel(M, S, I) {
   const C = MITAT[M.laji], n = C.n, b = S.b, koris = M.laji === 'koris', mv = !koris; S.t++;
   if (S.ph === 'loppu') return;
-  if (S.ph === 'alku') { S.pt -= DT; S.pl.forEach((p, i) => { for (let k = 0; k < 4; k++) painettu(p, I[i], k); }); if (S.pt <= 0) { S.ph = 'peli'; tapahtuu(S, 'pilli'); } return; }
+  if (S.ph === 'alku') { S.pt -= DT; S.pl.forEach((p, i) => { for (let k = 0; k < 4; k++) painettu(p, I[i], k); if (painettu(p, I[i], 4)) valitse(S, C, p, I[i].h >> 4 & 7); }); if (S.pt <= 0) { S.ph = 'peli'; tapahtuu(S, 'pilli'); } return; }
   if (S.ph === 'maali') {
-    S.pt -= DT; S.pl.forEach((p, i) => { for (let k = 0; k < 4; k++) painettu(p, I[i], k); });
+    S.pt -= DT; S.pl.forEach((p, i) => { for (let k = 0; k < 5; k++) painettu(p, I[i], k); });
     for (const u of S.u) liiku(u, 0, 0, 0, 3); pallo(M, S, C, true);
     if (S.pt <= 0) { if (S.ja || (S.kl <= 0 && S.pis[0] !== S.pis[1])) return loppu(S); asetelma(M, S, 1 - S.mj); S.ph = 'peli'; tapahtuu(S, 'pilli'); } return;
   }
   S.kl -= DT; if (S.kl <= 0 && !(koris && b.su)) { if (S.pis[0] !== S.pis[1] || S.ja) return loppu(S); S.ja = 1; S.kl = 60; tapahtuu(S, 'jatkoaika'); }
-  voimat(S, I, p => S.u[p.o]); b.ik += DT; b.lu -= DT;
+  voimat(S, I, p => S.u[p.o >= 0 ? p.o : b.o >= 0 && S.u[b.o].j === p.j ? b.o : p.j * n + 1]); b.ik += DT; b.lu -= DT;
   const tahto = S.u.map(() => null);
   // --- ihmisten ohjaus ---
   S.pl.forEach((p, i) => {
-    const q = I[i], u = S.u[p.o]; p.vt += DT; const A = painettu(p, q, 0), B = painettu(p, q, 1), V = painettu(p, q, 2), on = b.o === p.o, vapaa = u.st <= 0 && u.a !== 2 && u.a !== 6 && !voima(S, 1 - p.j, 'jaa');
+    const q = I[i]; if (p.o < 0) { for (let k = 0; k < 5; k++) painettu(p, q, k); return; } p.vt += DT; if (painettu(p, q, 4)) valitse(S, C, p, q.h >> 4 & 7);
+    const u = S.u[p.o], A = painettu(p, q, 0), B = painettu(p, q, 1), V = painettu(p, q, 2), on = b.o === p.o, vapaa = u.st <= 0 && u.a !== 2 && u.a !== 6 && !voima(S, 1 - p.j, 'jaa');
     const idle = Math.hypot(q.x, q.z) < .15; tahto[p.o] = idle && !on && b.o < 0 && b.ks === p.o ? kohti(u, b.x + b.vx * .15, b.z + b.vz * .15) : [q.x, q.z];
+    const omaPallo = b.o >= 0 && !on && S.u[b.o].j === p.j;
     if (on) {
+      if (V && !p.la) { vaihda(S, C, mv, p); return; }
       if (A && vapaa) { syota(M, S, C, p.o, q.x, q.z); return; }
       if (B && vapaa && !p.la) { p.la = DT; if (koris) { const s = p.j ? -1 : 1, d = Math.hypot(s * C.MX - u.x, u.z); if (d < (voima(S, p.j, 'hyppy') ? 7.5 : 2.7)) { p.la = 0; tee(u, 6); u.vy = 7; u.y = .01; b.od = 1; return; } } }
       if (p.la) { if (!vapaa) p.la = 0; else if (pohjassa(q, 1) && p.la < (koris ? 1.1 : 1.3)) { p.la += DT; if (u.a !== 4) tee(u, 4); tahto[p.o] = [q.x * .55, q.z * .55]; } else { const la = p.la; p.la = 0; lauko(M, S, C, p.o, q.x, q.z, la); } }
     } else {
       p.la = 0;
       if (V && !(b.ks === p.o && b.o < 0)) { vaihda(S, C, mv, p); return; }
+      if (omaPallo) { if (A && ohjaaja(S, b.o) < 0 && !S.u[b.o].a && S.u[b.o].st <= 0) syota(M, S, C, b.o, u.x - S.u[b.o].x, u.z - S.u[b.o].z, p.o); return; } // kaveri syöttää pyydettäessä
       if (!vapaa || u.a) return;
+      if (B && mv && p.o % n === 0) { tee(u, 7); u.vz = Math.sign(idle ? b.z - u.z : q.z) * 7; return; }
       if (A) { tee(u, 9); riista(M, S, C, p.o, .5); }
-      if (B) { if (koris) { tee(u, 5); u.vy = 6.2; u.y = .01; } else { const o = b.o >= 0 && S.u[b.o].j !== u.j ? S.u[b.o] : b, d = Math.hypot(o.x - u.x, o.z - u.z); const r = d < 5 && !idle ? Math.atan2(o.x + (o.vx || 0) * .15 - u.x, o.z + (o.vz || 0) * .15 - u.z) : u.r; u.r = r; tee(u, 2); const v = C.v * 1.65; u.vx = Math.sin(r) * v; u.vz = Math.cos(r) * v; tapahtuu(S, 'liuku', u.x, .2, u.z); } }
+      if (B) { if (koris) { tee(u, 5); u.vy = 6.2; u.y = .01; } else { const o = b.o >= 0 && S.u[b.o].j !== u.j ? S.u[b.o] : b, d = Math.hypot(o.x - u.x, o.z - u.z); const r = d < 5 && !idle ? Math.atan2(o.x + (o.vx || 0) * .15 - u.x, o.z + (o.vz || 0) * .15 - u.z) : u.r; liuku(S, C, u, r); } }
     }
   });
   // --- tietokoneen ohjaamat kenttäpelaajat ja maalivahdit ---
@@ -81,12 +89,12 @@ export function askel(M, S, I) {
   for (const j of [0, 1]) { let d = 1e9; for (let i = j * n + (mv ? 1 : 0); i < j * n + n; i++) { const e = Math.hypot(S.u[i].x - b.x - b.vx * .25, S.u[i].z - b.z - b.vz * .25) + (S.u[i].st > 0 ? 9 : 0); if (e < d) { d = e; lahin[j] = i; } } }
   S.u.forEach((u, i) => {
     const j = u.j, s = j ? -1 : 1, k = i % n;
-    if (mv && !k) { if (tahto[i] && b.o === i) { /* ihminen pitää palloa */ } else tahto[i] = vahti(M, S, C, i, s); return; }
-    if (tahto[i]) return; const h = C.koti[k]; let x, z, v = .92;
-    if (b.o < 0 && lahin[j] === i && !(koris && b.su)) { x = b.x + b.vx * .2; z = b.z + b.vz * .2; v = 1; }
+    if (mv && !k) { if (tahto[i] && (b.o === i || Math.hypot(...tahto[i]) > .15)) { /* ihminen ohjaa maalivahtia */ } else tahto[i] = vahti(M, S, C, i, s); return; }
+    if (tahto[i]) return; if (b.o === i) { tahto[i] = kuljeta(M, S, C, i); return; } const h = C.koti[k]; let x, z, v = .92;
+    if (b.o < 0 && (lahin[j] === i || b.ks === i) && !(koris && b.su)) { x = b.x + b.vx * .2; z = b.z + b.vz * .2; v = 1; }
     else if (koris && b.su) { x = s * h[0] * C.L * .9; z = h[1] * C.W * .4; if (k < 2) { x = Math.sign(b.vx || 1) * (C.MX - 1 - k); z = (k - .5) * 2.4; } }
     else if (hj === j || (hj < 0 && b.vi >= 0 && S.u[b.vi].j === j)) { x = b.x * .55 + s * (h[0] * C.L * .55 + C.L * .24); z = h[1] * C.W * .8 + Math.sin(S.t / 80 + i * 2) * 1.4; if (Math.hypot(x - b.x, z - b.z) < 3.5) z += z > b.z ? 2.5 : -2.5; }
-    else { const v0 = S.u[(1 - j) * n + k], gx = -s * C.MX; x = v0.x + (gx - v0.x) * .22; z = v0.z * .82; if (lahin[j] === i && hj >= 0) { x = b.x - s * 1; z = b.z * .95; v = .86; if (vali(u, S.u[b.o]) < 1.5 && u.a === 0 && u.st <= 0 && arvo(S) < DT * .4) { tee(u, 9); riista(M, S, C, i, .3); } } }
+    else { const v0 = S.u[(1 - j) * n + k], gx = -s * C.MX; x = v0.x + (gx - v0.x) * .22; z = v0.z * .82; if (lahin[j] === i && b.o >= 0 && pelkatBotit(M, j)) [x, z, v] = karvaa(M, S, C, i); else if (lahin[j] === i && b.o >= 0) { x = b.x - s * 1; z = b.z * .95; v = .86; if (vali(u, S.u[b.o]) < 1.5 && u.a === 0 && u.st <= 0 && arvo(S) < DT * .4) { tee(u, 9); riista(M, S, C, i, .3); } } }
     x = rajaa(x, -C.L + 1.2, C.L - 1.2); z = rajaa(z, -C.W + 1.2, C.W - 1.2); const q = kohti(u, x, z); tahto[i] = [q[0] * v, q[1] * v];
   });
   // --- liike ---
@@ -101,15 +109,37 @@ export function askel(M, S, I) {
   });
   tyonna(S.u, .82); pallo(M, S, C, false);
 }
+// Tietokone kuljettaa palloa: väistää, syöttää ja laukoo.
+function kuljeta(M, S, C, i) {
+  const u = S.u[i], j = u.j, s = j ? -1 : 1, b = S.b, n = C.n, koris = M.laji === 'koris', B = taso(M, j), gx = s * C.MX, d = Math.hypot(gx - u.x, u.z); u.pi = (u.pi || 0) + DT; let e = null, ed = 1e9;
+  S.u.forEach((q, k) => { if (q.j === j || (!koris && k % n === 0) || q.st > 0 || (q.x - u.x) * s < -.6) return; const v = vali(q, u); if (v < ed) { ed = v; e = q; } });
+  let x = gx - s * (koris ? .4 : 2.5), z = u.z * .55 + Math.sin(S.t / 70 + i * 2) * 2; if (e && ed < 3.4) { z = u.z + (u.z > e.z ? 1 : -1) * 3; if (Math.abs(z) > C.W - 1) z = u.z - Math.sign(z) * 3; }
+  if (u.st <= 0 && !u.a && u.pi > .25 && !voima(S, 1 - j, 'jaa')) {
+    const r = arvo(S);
+    if (koris) { if (d < (voima(S, j, 'hyppy') ? 6 : 2.7) && r < DT * B.r * 4) { tee(u, 6); u.vy = 7; u.y = .01; b.od = 1; return [0, 0]; } if ((d < 8 && ed > 2.2 && r < DT * B.r * .8) || (d < 5 && r < DT * B.r * .7) || (u.pi > 6 && d < 10)) { heita(M, S, C, i, rajaa(.55 + heitto(S, B.e), .05, 1.1)); return [0, 0]; } }
+    else if (d < 14 && r < DT * B.r * (d < 8 ? 3 : 1.1)) { const g = S.u[(1 - j) * n]; lauko(M, S, C, i, 0, (g.z > 0 ? -.9 : .9) + heitto(S, B.z), .25 + arvo(S) * .45); return [0, 0]; }
+    if (u.pi > .5 && r > 1 - DT * (ed < 2.2 ? B.r * 1.4 : .22)) { syota(M, S, C, i, s, heitto(S, 1)); return [0, 0]; }
+  }
+  return kohti(u, x, z).map(q => q * B.v);
+}
+function karvaa(M, S, C, i) { // bottijoukkueen lähin pelaaja käy pallollisen kimppuun
+  const u = S.u[i], c = S.u[S.b.o], B = taso(M, u.j), s = u.j ? -1 : 1, koris = M.laji === 'koris', d = vali(u, c);
+  if (u.st <= 0 && !u.a && (koris || S.b.o % C.n) && !voima(S, 1 - u.j, 'jaa')) { const r = arvo(S); if (d < 1.6 && r < DT * B.s) { tee(u, 9); riista(M, S, C, i, .35); } else if (koris && d < 2 && c.a === 4 && r < DT * B.k * 5) { tee(u, 5); u.vy = 6.2; u.y = .01; } else if (!koris && d < 3 && d > 1 && r > 1 - DT * B.k) liuku(S, C, u, Math.atan2(c.x + c.vx * .15 - u.x, c.z + c.vz * .15 - u.z)); }
+  return [c.x + c.vx * .2 - s * .7, c.z + c.vz * .2, B.p];
+}
+function liuku(S, C, u, r) { u.r = r; tee(u, 2); const v = C.v * 1.65; u.vx = Math.sin(r) * v; u.vz = Math.cos(r) * v; tapahtuu(S, 'liuku', u.x, .2, u.z); }
 const kohti = (u, x, z) => { const a = x - u.x, c = z - u.z, d = Math.hypot(a, c); return d < .25 ? [0, 0] : d < 1.2 ? [a / 1.2, c / 1.2] : [a / d, c / d]; };
+// lk: oma valinta pysyy, vaikka joku muu omasta joukkueesta pitää palloa
+const siirry = (S, p, i) => { const o = S.b.o; p.o = i; p.la = 0; p.vt = 0; p.lk = o >= 0 && o !== i && S.u[o].j === p.j ? 1 : 0; };
+function valitse(S, C, p, k) { const i = p.j * C.n + k - 1; if (p.o >= 0 && k > 0 && k <= C.n && i !== p.o && ohjaaja(S, i) < 0) { const u = S.u[p.o]; if (u.a === 4) u.a = 0; siirry(S, p, i); } }
 function vaihda(S, C, mv, p) { // ensin lähin palloa, nopea toinen painallus vie seuraavaan
   const j = p.j, l = []; for (let i = j * C.n + (mv ? 1 : 0); i < (j + 1) * C.n; i++) if (i === p.o || ohjaaja(S, i) < 0) l.push(i); if (l.length < 2) return;
-  if (p.vt > 1.2) { const m = l.filter(i => i !== p.o).sort((a, c) => vali(S.u[a], S.b) - vali(S.u[c], S.b)); p.o = m[0]; } else p.o = l[(l.indexOf(p.o) + 1) % l.length]; p.vt = 0; p.la = 0;
+  let i; if (p.vt > 1.2) { const m = l.filter(i => i !== p.o).sort((a, c) => vali(S.u[a], S.b) - vali(S.u[c], S.b)); i = m[0]; } else i = l[(l.indexOf(p.o) + 1) % l.length]; siirry(S, p, i);
 }
 function riista(M, S, C, i, p) { const b = S.b, u = S.u[i], o = b.o >= 0 ? S.u[b.o] : null; if (!o || o.j === u.j || (M.laji !== 'koris' && b.o % C.n === 0) || vali(o, u) > 1.75 || o.a === 6) return; if (arvo(S) < p + (M.u[i].t - M.u[b.o].t) * .04) { const e = b.o; o.st = .35; anna(S, C, M.laji !== 'koris', i); b.vi = i; S.u[e].a = 0; tapahtuu(S, 'riisto', u.x, .6, u.z, i); } }
 function vahti(M, S, C, i, s) {
   const u = S.u[i], b = S.b, gx = -s * C.MX, t = M.u[i].t, muuri = voima(S, u.j, 'muuri');
-  if (b.o === i) { u.pi = (u.pi || 0) + DT; if (u.pi > 3.5 && ohjaaja(S, i) < 0) syota(M, S, C, i, s, 0); return [0, 0]; } u.pi = 0;
+  if (b.o === i) { u.pi = (u.pi || 0) + DT; if (u.pi > 1.3 && ohjaaja(S, i) < 0) syota(M, S, C, i, s, 0); return [0, 0]; } u.pi = 0;
   const tulee = b.o < 0 && b.vx * -s > 7 && S.ph === 'peli';
   if (tulee && b.ik > (b.tu ? .3 : .17 - t * .008)) { const T = (u.x - b.x) / b.vx, z = b.z + b.vz * T; if (T > 0 && T < 1 && Math.abs(z) < C.MW + 1.2) { const dz = z - u.z; if (Math.abs(dz) > .8 && T < .5 && u.a !== 7 && u.a !== 1) { tee(u, 7); u.vz = Math.sign(dz) * (3.6 + t * .32) * (muuri ? 2 : 1); } return [0, rajaa(dz * 1.6, -1, 1) * (muuri ? 1.6 : .66 + t * .025)]; } }
   if (u.a === 7) return [0, 0]; const ulos = Math.abs(b.x - gx) < 9 ? 1.5 : .9; return kohti(u, gx + s * ulos, rajaa(b.z * .32, -C.MW * .75, C.MW * .75)).map(q => q * .7);
@@ -127,7 +157,7 @@ function pallo(M, S, C, tauko) {
     const k = tauko ? 0 : .45; b.x += (u.x + s * e + c * si - b.x) * k; b.z += (u.z + c * e - s * si - b.z) * k; b.y = y; b.vx = u.vx; b.vz = u.vz; b.vy = 0; b.x = rajaa(b.x, -C.L + .2, C.L - .2); b.z = rajaa(b.z, -C.W + .2, C.W - .2); if (latka && Math.abs(b.x) > C.MX && Math.abs(u.x) < C.MX && Math.abs(b.z) < C.MW) b.x = Math.sign(b.x) * (C.MX - .15); return;
   }
   // magneetti vetää irtopalloa
-  if (!tauko && !b.su) for (const p of S.pl) if (p.va > 0 && p.vk === 'magneetti' && b.ik > .5) { const u = S.u[p.o], d = Math.hypot(u.x - b.x, u.z - b.z); if (d < 9 && d > .5) { b.vx += (u.x - b.x) / d * 40 * DT; b.vz += (u.z - b.z) / d * 40 * DT; } }
+  if (!tauko && !b.su) for (const p of S.pl) if (p.o >= 0 && p.va > 0 && p.vk === 'magneetti' && b.ik > .5) { const u = S.u[p.o], d = Math.hypot(u.x - b.x, u.z - b.z); if (d < 9 && d > .5) { b.vx += (u.x - b.x) / d * 40 * DT; b.vz += (u.z - b.z) / d * 40 * DT; } }
   const px = b.x, pz = b.z, py = b.y; b.vy -= C.g * DT; b.x += b.vx * DT; b.y += b.vy * DT; b.z += b.vz * DT; const r = latka ? .05 : .2;
   if (b.y < r) { b.y = r; if (b.vy < -1.4) { b.vy *= -C.kimmo * (latka ? .3 : 1); if (!latka) tapahtuu(S, 'pomppu', b.x, 0, b.z); } else b.vy = 0; } if (b.y <= r + .02) { const f = Math.exp(-C.kitka * DT); b.vx *= f; b.vz *= f; }
   // maali tai kori

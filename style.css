@@ -34,7 +34,7 @@ h1{margin:0 0 6px;font:700 clamp(64px,10.5vw,124px)/.72 Jersey,monospace;color:#
 .hp{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.hp div{height:18px;background:#3a453e;position:relative}.hp div i{position:absolute;inset:0 auto 0 0;background:#58d063}.hp .o i{inset:0 0 0 auto}.hp .v{height:7px}.hp .v i{background:#6cc7ff}
 #vihje{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 6px);margin:0;width:max-content;max-width:min(460px,calc(100vw - 480px));text-align:center;background:var(--musta);color:#fff;padding:6px 14px}#vihje:empty{display:none}
 #piste{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 6px);pointer-events:auto;background:var(--paperi);border:4px solid var(--musta);padding:10px 12px;display:grid;gap:8px;text-align:center;width:min(430px,calc(100vw - 20px))}
-#piste h2{font-size:31px}#piste p{margin:0;line-height:1.25}
+#piste h2{font-size:31px}#piste [aria-pressed=true]{background:var(--vihr);color:#fff}#piste p{margin:0;line-height:1.25}
 @media(max-width:480px){#huone{position:absolute;top:58px;left:0;width:max-content}}
 @media(max-width:900px){#taulu{top:calc(var(--t) + 58px);width:min(520px,calc(100vw - 20px))}#vihje{max-width:calc(100vw - 30px);bottom:calc(var(--b) + 226px)}#piste{bottom:calc(var(--b) + 180px)}}
 @media(max-height:480px){button,.nappi{min-height:44px}#taulu{top:var(--t);width:min(400px,calc(100vw - 420px))}.j{min-height:36px;padding:0 6px}.j i{font-size:31px}.j b{font-size:18px}#kello{font-size:23px;min-width:58px;padding:0 6px}#lisa{font-size:18px}#vihje{bottom:var(--b);max-width:calc(100vw - 480px);font-size:19px;line-height:1.2}#piste{bottom:var(--b);width:min(380px,calc(100vw - 340px))}#huone{font-size:18px}}
