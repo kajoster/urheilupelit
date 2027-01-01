@@ -27,6 +27,6 @@ Peli on pelkkiä staattisia tiedostoja, eikä sitä tarvitse kääntää. Kokeil
 
 ## Moninpeli
 
-Hallin avannut laite laskee kaikki ottelut ja lähettää niiden tilan pelaajille 20 kertaa sekunnissa. Pelaajan oma laite laskee samoja sääntöjä eteenpäin omilla napeilla, joten ohjaus ei tunnu viiveeltä. Jos yhteys katkeaa, ottelu odottaa 12 sekuntia. Kun viestit tai säännöt muuttuvat, kasvata `VERSIO`-numeroa tiedostossa `js/verkko.js`.
+Hallin avannut laite laskee kaikki ottelut ja lähettää niiden tilan pelaajille 20 kertaa sekunnissa. Pelaajan oma laite laskee samoja sääntöjä eteenpäin omilla napeilla, joten ohjaus ei tunnu viiveeltä. Jos yhteys katkeaa, ottelu odottaa 12 sekuntia. Jos suora yhteys ei aukea, `js/vara.js` kuljettaa samat viestit salattuina julkisen viestipalvelun kautta. Kun viestit tai säännöt muuttuvat, kasvata `VERSIO`-numeroa tiedostossa `js/verkko.js`.
 
-Testit: `node test/lajit.mjs` (säännöt) ja `node test/selain.js` (peli selaimessa, ohje tiedoston alussa).
+Testit: `node test/lajit.mjs` (säännöt), `node test/selain.js` (peli selaimessa, ohje tiedoston alussa) ja `node test/reitti.js` (yhdistyminen, kun suora yhteys on poikki).
